@@ -28,6 +28,32 @@ type ScreenshotPaneProps = {
   viewingLiveFrame: boolean;
 };
 
+function CapturedFrame({ src, frameNumber, scenarioTitle }: {
+  src: string;
+  frameNumber: number;
+  scenarioTitle: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="stagePlaceholder" role="status">
+        <h3>Frame {frameNumber} could not be loaded.</h3>
+      </div>
+    );
+  }
+
+  return (
+    // Replay frames come from the runner's artifact endpoint, so Next image optimization is not a fit here.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      alt={`Captured frame ${frameNumber} for ${scenarioTitle}`}
+      className="stageScreenshot"
+      onError={() => setFailed(true)}
+      src={src}
+    />
+  );
+}
+
 export function ScreenshotPane({
   emptyReviewMessage,
   onJumpToLatestScreenshot,
@@ -79,6 +105,7 @@ export function ScreenshotPane({
     ? { width: selectedScreenshot.imageWidth, height: selectedScreenshot.imageHeight }
     : !selectedScreenshot?.source || selectedScreenshot.source === "browser_preview" ? selectedBrowser?.viewport : undefined;
   const sourceLabel = selectedScreenshot?.source === "code_tool" ? "Code tool image" : "Browser preview";
+  const frameUrl = selectedScreenshot ? `${runnerBaseUrl}${selectedScreenshot.url}` : null;
 
   return (
     <div className="browserSurface">
@@ -129,13 +156,12 @@ export function ScreenshotPane({
         </div>
 
         <div className={`stageMedia ${selectedScreenshot ? "hasCapture" : ""}`}>
-          {selectedScreenshot ? (
-            // Replay frames come from the runner's artifact endpoint, so Next image optimization is not a fit here.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              alt={`Captured frame ${selectedScreenshotIndex + 1} for ${selectedScenarioTitle}`}
-              className="stageScreenshot"
-              src={`${runnerBaseUrl}${selectedScreenshot.url}`}
+          {frameUrl ? (
+            <CapturedFrame
+              key={frameUrl}
+              frameNumber={selectedScreenshotIndex + 1}
+              scenarioTitle={selectedScenarioTitle}
+              src={frameUrl}
             />
           ) : (
             <div className="stagePlaceholder">

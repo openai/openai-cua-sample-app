@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,39 @@ afterEach(() => {
 });
 
 describe("ScreenshotPane", () => {
+  it("reports an unavailable frame and loads the next selection", () => {
+    const props = {
+      emptyReviewMessage: "No frames",
+      onJumpToLatestScreenshot: vi.fn(),
+      onOpenReplay: vi.fn(),
+      onScrubberChange: vi.fn(),
+      onSelectScreenshot: vi.fn(),
+      replayDisabled: false,
+      runnerBaseUrl: "http://127.0.0.1:4001",
+      screenshots,
+      selectedBrowser: null,
+      selectedRun: null,
+      selectedScenarioTitle: "Demo App",
+      stageUrl: "http://127.0.0.1/lab",
+      viewingLiveFrame: false,
+    };
+    const frame = (index: number) => (
+      <ScreenshotPane {...props} selectedScreenshot={screenshots[index]!} selectedScreenshotIndex={index} />
+    );
+    const { rerender } = render(frame(0));
+
+    fireEvent.error(screen.getByRole("img", { name: "Captured frame 1 for Demo App" }));
+    expect(screen.getByRole("status").textContent).toContain("Frame 1 could not be loaded");
+    expect(screen.getByText("Frame 1 / 2")).toBeTruthy();
+
+    rerender(frame(1));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("img", { name: "Captured frame 2 for Demo App" }).getAttribute("src"))
+      .toBe(`${props.runnerBaseUrl}${screenshots[1]!.url}`);
+    rerender(frame(0));
+    expect(screen.getByRole("img", { name: "Captured frame 1 for Demo App" })).toBeTruthy();
+  });
+
   it("uses code tool image dimensions instead of the browser viewport", () => {
     const screenshot = { ...screenshots[0]!, source: "code_tool" as const, imageWidth: 1440, imageHeight: 900 };
     render(<ScreenshotPane
