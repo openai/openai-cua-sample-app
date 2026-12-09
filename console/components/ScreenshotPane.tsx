@@ -34,6 +34,13 @@ function CapturedFrame({ src, frameNumber, scenarioTitle }: {
   scenarioTitle: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // The server-rendered image may have failed before React attached onError.
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth === 0) setFailed(true);
+  }, []);
+
   if (failed) {
     return (
       <div className="stagePlaceholder" role="status">
@@ -49,6 +56,7 @@ function CapturedFrame({ src, frameNumber, scenarioTitle }: {
       alt={`Captured frame ${frameNumber} for ${scenarioTitle}`}
       className="stageScreenshot"
       onError={() => setFailed(true)}
+      ref={imageRef}
       src={src}
     />
   );
