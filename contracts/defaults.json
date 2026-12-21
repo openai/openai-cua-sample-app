@@ -1,4 +1,4 @@
 {
-  "model": "gpt-6-astra",
-  "modelDisplayName": "GPT-6 Astra"
+  "model": "gpt-6.3-astra",
+  "modelDisplayName": "GPT-6.3 Astra"
 }

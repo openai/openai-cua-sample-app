@@ -142,6 +142,7 @@ export function OperatorConsole({
       <section className="consoleFrame">
         <ConsoleTopbar
           backendId={expectedBackend}
+          model={selectedRun?.run.model ?? capabilities?.defaults.model}
           runnerOnline={runnerOnline}
           topbarSubtitle={topbarSubtitle}
         />

@@ -94,7 +94,7 @@ try {
   const toolset = new ComputerToolset(createDriver(page));
   try {
     const response = await toolset.run(client, {
-      model: values.model ?? defaults.model,
+      model: values.model ?? process.env.CUA_DEFAULT_MODEL ?? defaults.model,
       input: values.prompt ?? booking.defaultPrompt,
       instructions: "Use the computer to complete the requested task on this fictional booking site. Request a screenshot to inspect the page before acting.",
       store: false,

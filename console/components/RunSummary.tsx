@@ -1,9 +1,10 @@
 "use client";
 
-import { DEFAULT_MODEL_DISPLAY_NAME } from "@cua-sample/contracts";
+import { DEFAULT_MODEL, DEFAULT_MODEL_DISPLAY_NAME } from "@cua-sample/contracts";
 
 type RunSummaryProps = {
   backendId: "javascript" | "python";
+  model: string | undefined;
   runnerOnline: boolean;
   topbarSubtitle: string;
 };
@@ -15,17 +16,19 @@ type StageSummaryProps = {
 
 export function ConsoleTopbar({
   backendId,
+  model = DEFAULT_MODEL,
   runnerOnline,
   topbarSubtitle,
 }: RunSummaryProps) {
+  const modelName = model === DEFAULT_MODEL ? DEFAULT_MODEL_DISPLAY_NAME : model;
   return (
     <header className="consoleTopbar">
       <div className="brandBlock">
-        <div className="brandMark">
-          <span>{DEFAULT_MODEL_DISPLAY_NAME}</span>
+        <div className="brandMark" aria-hidden="true">
+          <span>CUA</span>
         </div>
         <div className="brandCopy">
-          <h1>{DEFAULT_MODEL_DISPLAY_NAME} CUA Sample App</h1>
+          <h1>{modelName} CUA Sample App</h1>
           <p>
             <span className="stackLabel">{backendId === "python" ? "Python / PyAutoGUI" : "JavaScript / Playwright"}</span>
             <span className="brandContext"> · {topbarSubtitle}</span>

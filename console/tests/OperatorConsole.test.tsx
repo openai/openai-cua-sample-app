@@ -265,6 +265,7 @@ describe("OperatorConsole", () => {
       />,
     );
 
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("javascript-model CUA Sample App");
     await user.click(screen.getByText("Advanced settings"));
 
     expect(screen.getByText("Browser and turn budget")).toBeTruthy();
@@ -298,6 +299,7 @@ describe("OperatorConsole", () => {
     });
     expect(payload).not.toHaveProperty("verificationEnabled");
     expect(payload.model).toBe(javascriptBackendProps.capabilities.defaults.model);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("test-model CUA Sample App");
     expect(options?.headers).toMatchObject({ "X-CUA-Backend": "javascript" });
   });
 

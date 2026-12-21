@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from app.config import DEFAULT_MODEL
 from app.errors import RunnerCoreError
 from app.lab_catalog import list_scenarios
 from app.runner import RunnerManager
@@ -45,6 +46,21 @@ async def wait_for_run_status(manager, run_id, status):
 
 def request(**kwargs):
     return {"scenarioId": "kanban-reprioritize-sprint", "prompt": "Move the cards", **kwargs}
+
+
+@pytest.mark.parametrize(("env", "overrides", "expected"), [
+    (None, {}, DEFAULT_MODEL),
+    ("configured", {}, "configured"),
+    ("configured", {"model": "explicit"}, "explicit"),
+])
+async def test_run_model_precedence(manager_factory, monkeypatch, env, overrides, expected):
+    if env is None:
+        monkeypatch.delenv("CUA_DEFAULT_MODEL", raising=False)
+    else:
+        monkeypatch.setenv("CUA_DEFAULT_MODEL", env)
+    manager = manager_factory(idle)
+    detail = await manager.start_run(request(**overrides))
+    assert detail["run"]["model"] == expected
 
 
 async def test_single_admission_is_reserved_before_workspace_copy(manager_factory, monkeypatch):

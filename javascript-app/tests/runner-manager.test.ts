@@ -448,6 +448,22 @@ describe("RunnerManager", () => {
     await expect(manager.startRun(request)).rejects.toMatchObject({ code: "runner_shutting_down" });
   });
 
+  it.each([
+    [undefined, undefined, DEFAULT_MODEL],
+    ["configured", undefined, "configured"],
+    ["configured", "explicit", "explicit"],
+  ] as const)("selects the run model with environment %s and request %s", async (env, model, expected) => {
+    vi.stubEnv("CUA_DEFAULT_MODEL", env);
+    const { manager } = await createManager();
+    try {
+      const detail = await manager.startRun({ scenarioId: "fixture-scenario", prompt: "Inspect fixture.", model });
+      expect(detail.run.model).toBe(expected);
+    } finally {
+      vi.unstubAllEnvs();
+      await manager.shutdown();
+    }
+  });
+
   it("reloads a completed run and its replay", async () => {
     const { dataRoot } = await createManager();
     let finishExecution = () => {};
@@ -489,7 +505,7 @@ describe("RunnerManager", () => {
     );
 
     expect(completed.run.status).toBe("completed");
-    expect(completed.run.model).toBe(DEFAULT_MODEL);
+    expect(completed.run.model).toBe(process.env.CUA_DEFAULT_MODEL ?? DEFAULT_MODEL);
     expect(completed.run.maxResponseTurns).toBe(24);
     expect(reloaded).toEqual(completed);
     expect(replay.version).toBe(3);

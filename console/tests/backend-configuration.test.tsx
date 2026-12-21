@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_MODEL, DEFAULT_MODEL_DISPLAY_NAME } from "@cua-sample/contracts";
 import type { RunDetail, RunEvent } from "@cua-sample/contracts";
 
 import { mapRunEventToActivity } from "../components/helpers";
@@ -25,10 +26,19 @@ beforeEach(() => { vi.stubGlobal("EventSource", MockEventSource); vi.stubGlobal(
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("launch-selected backend", () => {
+  it("uses the shared display name for the default model", () => {
+    const { capabilities } = javascriptBackendProps;
+    render(<OperatorConsole {...javascriptBackendProps}
+      capabilities={{ ...capabilities, defaults: { ...capabilities.defaults, model: DEFAULT_MODEL } }}
+      initialRunnerIssue={null} runnerBaseUrl={runnerBaseUrl} scenarios={[scenario]} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`${DEFAULT_MODEL_DISPLAY_NAME} CUA Sample App`);
+  });
+
   it("shows Python and derives its controls and start settings from capabilities", async () => {
     vi.mocked(fetch).mockResolvedValue(response({ detail, runId: detail.run.id, status: "running", eventStreamUrl: detail.eventStreamUrl, replayUrl: detail.replayUrl }, 202));
     render(<OperatorConsole {...pythonBackendProps} initialRunnerIssue={null} runnerBaseUrl={runnerBaseUrl} scenarios={[scenario]} />);
     expect(screen.getByText("Python / PyAutoGUI")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("python-model CUA Sample App");
     expect(screen.queryByRole("combobox", { name: /backend/i })).toBeNull();
     fireEvent.click(screen.getByText("Advanced settings"));
     expect(screen.queryByRole("button", { name: "Headless" })).toBeNull();
