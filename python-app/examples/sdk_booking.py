@@ -7,6 +7,7 @@
 import argparse
 import base64
 import json
+import os
 import threading
 import time
 from contextlib import contextmanager
@@ -159,7 +160,7 @@ def main():
     defaults = json.loads((ROOT / "contracts" / "defaults.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompt", default=booking["defaultPrompt"])
-    parser.add_argument("--model", default=defaults["model"])
+    parser.add_argument("--model", default=os.environ.get("CUA_DEFAULT_MODEL", defaults["model"]))
     args = parser.parse_args()
     with OpenAI() as client:
         run(client, args.prompt, args.model)

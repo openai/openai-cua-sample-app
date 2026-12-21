@@ -44,7 +44,9 @@ uv run python-app/examples/sdk_booking.py
 
 Both examples use `ComputerToolset` to run the Responses loop. A Playwright driver takes screenshots and applies mouse and keyboard actions in a new headless Chromium context. Each example starts a local server for the fake booking lab, blocks service workers and page requests to other sites, and closes the browser and server when the run ends. Runs make real OpenAI API calls and use your API credits; they do not control your desktop or open your personal browser session.
 
-Each example prints the model's answer and saves the final page to `data/sdk-booking.png`. Open it and compare the visible booking with your request; the answer alone does not prove success. Each run replaces the picture. Set `--prompt` to try a different booking or `--model` to use another model with computer use. Both examples use the same default task and model as the apps, but keep their SDK dependencies separate.
+Each example prints the model's answer and saves the final page to `data/sdk-booking.png`. Open it and compare the visible booking with your request. The answer alone doesn't prove success. Each run replaces the picture. Set `--prompt` to try a different booking. Both examples use the same default task as the apps, but keep their SDK dependencies separate.
+
+The apps and examples use the model in [contracts/defaults.json](contracts/defaults.json). Export `CUA_DEFAULT_MODEL` to choose another model that supports computer use. A run's explicit `model` or an example's `--model` takes precedence.
 
 ## JavaScript / Playwright Quickstart
 

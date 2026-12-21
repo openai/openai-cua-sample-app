@@ -62,7 +62,6 @@ type RunnerManagerOptions = {
   dataRoot: string;
   executorFactory?: (detail: RunDetail) => RunExecutor;
 };
-const defaultRunModel = process.env.CUA_DEFAULT_MODEL ?? DEFAULT_MODEL;
 const defaultMaxResponseTurns = 24;
 
 function sleep(ms: number) {
@@ -125,7 +124,7 @@ export class RunnerManager {
       id: runId,
       labId: scenario.labId,
       maxResponseTurns: request.maxResponseTurns ?? defaultMaxResponseTurns,
-      model: request.model ?? defaultRunModel,
+      model: request.model ?? process.env.CUA_DEFAULT_MODEL ?? DEFAULT_MODEL,
       prompt: request.prompt,
       scenarioId: scenario.id,
       startedAt,
