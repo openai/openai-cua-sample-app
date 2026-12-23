@@ -151,3 +151,15 @@ async def test_readiness_does_not_release_input_without_executing(tmp_path):
     helper.write_text("raise RuntimeError('must not run')")
     session = await runtime(release_helper_path=helper)
     await session.close()
+
+
+async def test_execute_deadline_applies_to_blocked_write():
+    session = await runtime(execution_timeout_ms=25)
+
+    async def stalled_write(_data: bytes) -> None:
+        await asyncio.sleep(5)
+
+    session.child.write = stalled_write  # type: ignore[method-assign]
+    with pytest.raises(PythonRuntimeError, match="exceeded 25ms"):
+        await asyncio.wait_for(session.execute("print(1)"), timeout=1.0)
+    await session.close()

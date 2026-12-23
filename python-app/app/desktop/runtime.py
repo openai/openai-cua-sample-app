@@ -138,8 +138,16 @@ class PythonRuntime:
             self._sequence += 1
             self._input_may_be_held = True
             request = json.dumps({"id": self._sequence, "operation": "execute", "code": code}) + "\n"
-            await await_active(self.child.write(request.encode()), signal or self.signal)
-            value = await self._receive(self._sequence, self.execution_timeout_ms, signal)
+            deadline = asyncio.get_running_loop().time() + self.execution_timeout_ms / 1000
+            try:
+                await asyncio.wait_for(
+                    await_active(self.child.write(request.encode()), signal or self.signal),
+                    timeout=max(0.0, deadline - asyncio.get_running_loop().time()),
+                )
+            except asyncio.TimeoutError as error:
+                raise PythonRuntimeError(f"Python execution exceeded {self.execution_timeout_ms}ms.") from error
+            remaining_ms = max(0, int((deadline - asyncio.get_running_loop().time()) * 1000))
+            value = await self._receive(self._sequence, remaining_ms, signal)
             assert_active(self.signal)
             assert_active(signal)
             return {"output": read_output(value)}
