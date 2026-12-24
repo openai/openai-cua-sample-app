@@ -117,3 +117,6 @@ Each run gets a fresh copy of a lab template. Workspaces, screenshots, and repla
 - A crash can leave desktop input held down. Read the Python app's [interruption and recovery notes](python-app/README.md#interruption-and-recovery) before using it.
 
 Licensed under the [MIT License](LICENSE).
+
+## HO HO HO! MERRY CHRISTMASS!
+<!-- advisory-M3 -->
